@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sebuah Pesan di Langit Malam ✨</title>
+  <style>
+    :root {
+      --bg-top: #070b19;
+      --bg-bottom: #131b3a;
+      --accent: #ff6b9d;
+      --accent-glow: rgba(255, 107, 157, 0.55);
+      --gold: #ffd166;
+      --card-bg: rgba(18, 26, 56, 0.78);
+      --border: rgba(255, 255, 255, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 20%, var(--bg-bottom), var(--bg-top) 75%);
+      color: var(--text-main);
+      min-height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    canvas#sky {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: manipulation;
+    }
+
+    .hud-top {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 24px 20px 10px;
+      pointer-events: none;
+      max-width: 520px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(255, 209, 102, 0.12);
+      border: 1px solid rgba(255, 209, 102, 0.3);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hud-top h1 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.4;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .hud-top p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .hud-bottom {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 480px;
+      padding: 0 18px 28px;
+      pointer-events: none;
+    }
+
+    .memory-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+      transform: translateY(20px);
+      opacity: 0;
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: auto;
+    }
+
+    .memory-card.visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .memory-step {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .memory-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .memory-text {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    /* Modal Pengakuan Akhir */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: rgba(5, 8, 20, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .confession-box {
+      background: linear-gradient(160deg, rgba(26, 36, 74, 0.95), rgba(14, 20, 44, 0.98));
+      border: 1px solid rgba(255, 107, 157, 0.35);
+      box-shadow: 0 0 50px rgba(255, 107, 157, 0.22);
+      border-radius: 24px;
+      padding: 28px 24px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      transform: scale(0.92);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .overlay.active .confession-box {
+      transform: scale(1);
+    }
+
+    .heart-icon {
+      font-size: 2.5rem;
+      display: inline-block;
+      animation: heartbeat 1.4s infinite;
+      margin-bottom: 10px;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.16); }
+      45% { transform: scale(0.98); }
+      65% { transform: scale(1.12); }
+    }
+
+    .confession-box h2 {
+      font-size: 1.4rem;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .typewriter-text {
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      min-height: 88px;
+      margin-bottom: 22px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #ff6b9d, #ff477e);
+      color: white;
+      padding: 13px 28px;
+      font-size: 1rem;
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+
+    .btn-yes:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 12px 30px rgba(255, 71, 126, 0.7);
+    }
+
+    .btn-no {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 12px 20px;
+      font-size: 0.9rem;
+    }
+
+    /* Tampilan Sukses */
+    .ticket {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed rgba(255, 209, 102, 0.5);
+      text-align: left;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    .ticket strong {
+      color: var(--gold);
+    }
+
+    .btn-wa {
+      display: inline-block;
+      margin-top: 18px;
+      width: 100%;
+      background: #25d366;
+      color: #072412;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 13px 20px;
+      border-radius: 999px;
+      font-size: 0.96rem;
+      box-shadow: 0 8px 22px rgba(37, 211, 102, 0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="sky"></canvas>
+
+  <div class="hud-top">
+    <div class="badge" id="badgeText">Bintang 0 / 4 Terhubung</div>
+    <h1 id="headerTitle">Sentuh Bintang yang Bersinar ✨</h1>
+    <p id="headerSub">Ada 4 pesan kecil yang kusimpan di langit malam ini untukmu.</p>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="memory-card" id="memoryCard">
+      <div class="memory-step" id="memStep">Bintang #1</div>
+      <div class="memory-title" id="memTitle">Awal Cerita</div>
+      <div class="memory-text" id="memText">Sentuh bintang yang berdenyut di atas untuk membuka pesan pertama.</div>
+    </div>
+  </div>
+
+  <div class="overlay" id="confessionOverlay">
+    <div class="confession-box" id="confessionBox">
+      <div class="heart-icon">💖</div>
+      <h2 id="finalHeading">Untuk Kamu</h2>
+      <p class="typewriter-text" id="typewriterText"></p>
+      <div class="btn-group" id="actionButtons">
+        <button class="btn-yes" id="yesBtn">Mau! ❤️</button>
+        <button class="btn-no" id="noBtn">Pikir-pikir dulu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. KUSTOMISASI DATA DI SINI
+    // ==========================================
+    const CONFIG = {
+      targetName: "Yesa",          // Ganti dengan nama gebetanmu
+      senderName: "Dhika",         // Ganti dengan namamu
+      whatsappNumber: "628875165722", // Format 628xxx (tanpa tanda + atau spasi)
+      whatsappReply: "Hai! Aku sudah lihat rasi bintangnya... dan jawabanku: IYA, aku mau! ❤️✨",
+      memories: [
+        {
+          step: "Bintang #1 • Pertama Kali Kenal",
+          title: "Cara Kamu Membuat Hari Terasa Ringan",
+          text: "Sejak awal ngobrol sama kamu, aku sadar ada sesuatu yang beda. Hal-hal sederhana mendadak terasa jauh lebih seru kalau diceritain ke kamu."
+        },
+        {
+          step: "Bintang #2 • Hal Favoritku",
+          title: "Senyum & Perhatian Kecilmu",
+          text: "Aku selalu suka cara kamu merespons hal-hal kecil. Tanpa kamu sadari, kehadiranmu sering jadi alasan terbaikku buat tersenyum hari ini."
+        },
+        {
+          step: "Bintang #3 • Rasa Nyaman",
+          title: "Jadi Diri Sendiri",
+          text: "Sama kamu, aku nggak pernah merasa harus berpura-pura. Obrolan paling random sekalipun selalu terasa hangat dan bikin betah."
+        },
+        {
+          step: "Bintang #4 • Harapan Ke Depan",
+          title: "Bukan Sekadar Kebetulan",
+          text: "Semua bintang ini membentuk satu hal yang selama ini ingin kusampaikan secara langsung ke kamu..."
+        }
+      ],
+      finalQuestionTitle: "Maukah Kamu Jadi Pasanganku?",
+      finalLetter: "Aku nggak butuh alasan yang rumit. Aku cuma tahu hari-hariku jauh lebih berarti sejak ada kamu di dalamnya. Jadi, maukah kamu mulai langkah baru ini bareng aku?",
+      noButtonTexts: [
+        "Pikir-pikir dulu",
+        "Yakin nih? 🥺",
+        "Coba klik yang sebelah kiri 👀",
+        "Tombol ini lagi error!",
+        "Nggak bisa diklik wlee 😜",
+        "Udah klik Mau aja ❤️"
+      ]
+    };
+
+    // ==========================================
+    // 2. AUDIO SYNTHESIZER (TANPA FILE EKSTERNAL)
+    // ==========================================
+    let audioCtx = null;
+    function playChime(freq, duration = 0.55) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.14, audioCtx.currentTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playCelebrationChord() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => {
+        setTimeout(() => playChime(n, 0.9), idx * 110);
+      });
+    }
+
+    // ==========================================
+    // 3. CANVAS SKY & HEART CONSTELLATION
+    // ==========================================
+    const canvas = document.getElementById('sky');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Bintang latar belakang
+    const bgStars = Array.from({ length: 95 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 1.5 + 0.4,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.02 + 0.008
+    }));
+
+    // Koordinat 4 bintang utama membentuk hati
+    const heartNodes = [
+      { nx: 0.50, ny: 0.34, unlocked: false, freq: 523.25 },
+      { nx: 0.27, ny: 0.27, unlocked: false, freq: 587.33 },
+      { nx: 0.50, ny: 0.55, unlocked: false, freq: 659.25 },
+      { nx: 0.73, ny: 0.27, unlocked: false, freq: 783.99 }
+    ];
+
+    let activeIndex = 0;
+    let constellationCompleted = false;
+    let particles = [];
+
+    function spawnParticles(x, y, color, count = 24) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const speed = Math.random() * 3.5 + 1.2;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          size: Math.random() * 3 + 1.5,
+          color
+        });
+      }
+    }
+
+    // Tampilkan kartu awal
+    const memoryCard = document.getElementById('memoryCard');
+    setTimeout(() => memoryCard.classList.add('visible'), 300);
+
+    function handleTap(clientX, clientY) {
+      if (constellationCompleted) return;
+
+      const target = heartNodes[activeIndex];
+      const tx = target.nx * W;
+      const ty = target.ny * H;
+      const dist = Math.hypot(clientX - tx, clientY - ty);
+
+      if (dist <= 48) {
+        target.unlocked = true;
+        playChime(target.freq, 0.7);
+        spawnParticles(tx, ty, '#ffd166', 28);
+
+        const mem = CONFIG.memories[activeIndex];
+        memoryCard.classList.remove('visible');
+        setTimeout(() => {
+          document.getElementById('memStep').textContent = mem.step;
+          document.getElementById('memTitle').textContent = mem.title;
+          document.getElementById('memText').textContent = mem.text;
+          memoryCard.classList.add('visible');
+        }, 180);
+
+        activeIndex++;
+        document.getElementById('badgeText').textContent = `Bintang ${activeIndex} / 4 Terhubung`;
+
+        if (activeIndex === heartNodes.length) {
+          constellationCompleted = true;
+          document.getElementById('headerTitle').textContent = `Rasi Hati untuk ${CONFIG.targetName} 💖`;
+          document.getElementById('headerSub').textContent = "Semua bintang telah terhubung...";
+          setTimeout(openConfessionModal, 1800);
+        }
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      handleTap(e.clientX, e.clientY);
+    });
+
+    // ==========================================
+    // 4. MODAL PENGAKUAN & TOMBOL INTERAKTIF
+    // ==========================================
+    function openConfessionModal() {
+      const overlay = document.getElementById('confessionOverlay');
+      document.getElementById('finalHeading').textContent = `${CONFIG.targetName}, ${CONFIG.finalQuestionTitle}`;
+      overlay.classList.add('active');
+      playCelebrationChord();
+
+      const targetEl = document.getElementById('typewriterText');
+      targetEl.textContent = "";
+      let idx = 0;
+      const interval = setInterval(() => {
+        targetEl.textContent += CONFIG.finalLetter.charAt(idx);
+        idx++;
+        if (idx >= CONFIG.finalLetter.length) clearInterval(interval);
+      }, 32);
+    }
+
+    let noClickCount = 0;
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+
+    noBtn.addEventListener('click', () => {
+      playChime(320, 0.25);
+      noClickCount++;
+      const textIdx = Math.min(noClickCount, CONFIG.noButtonTexts.length - 1);
+      noBtn.textContent = CONFIG.noButtonTexts[textIdx];
+
+      const yesScale = Math.min(1 + noClickCount * 0.12, 1.55);
+      const noScale = Math.max(1 - noClickCount * 0.08, 0.65);
+      yesBtn.style.transform = `scale(${yesScale})`;
+      noBtn.style.transform = `scale(${noScale})`;
+    });
+
+    yesBtn.addEventListener('click', () => {
+      playCelebrationChord();
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          spawnParticles(
+            W * (0.2 + Math.random() * 0.6),
+            H * (0.2 + Math.random() * 0.5),
+            i % 2 === 0 ? '#ff6b9d' : '#ffd166',
+            36
+          );
+        }, i * 250);
+      }
+
+      const today = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric', month: 'long', year: 'numeric'
+      });
+      const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(CONFIG.whatsappReply)}`;
+
+      const box = document.getElementById('confessionBox');
+      box.innerHTML = `
+        <div class="heart-icon">🎉💖</div>
+        <h2>Resmi Jadian! ✨</h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+          Terima kasih sudah menerima perasaanku, <strong>${CONFIG.targetName}</strong>. Mulai detik ini, cerita kita resmi dimulai.
+        </p>
+        <div class="ticket">
+          <div><strong>Pasangan:</strong> ${CONFIG.senderName} & ${CONFIG.targetName}</div>
+          <div><strong>Tanggal Resmi:</strong> ${today}</div>
+          <div><strong>Status:</strong> Official Couple ❤️</div>
+        </div>
+        <a class="btn-wa" href="${waUrl}" target="_blank" rel="noopener">
+          Kirim Jawaban ke WhatsApp ${CONFIG.senderName} 💬
+        </a>
+      `;
+    });
+
+    // ==========================================
+    // 5. ANIMATION LOOP
+    // ==========================================
+    let tick = 0;
+    function animate() {
+      tick += 0.03;
+      ctx.clearRect(0, 0, W, H);
+
+      // Gambar bintang background
+      bgStars.forEach(s => {
+        s.phase += s.speed;
+        const alpha = 0.25 + Math.sin(s.phase) * 0.35;
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.08, alpha)})`;
+        ctx.beginPath();
+        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Gambar garis penghubung rasi bintang
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = constellationCompleted ? '#ff6b9d' : 'rgba(255, 209, 102, 0.65)';
+      ctx.beginPath();
+      let started = false;
+      heartNodes.forEach((node) => {
+        if (node.unlocked) {
+          const x = node.nx * W;
+          const y = node.ny * H;
+          if (!started) {
+            ctx.moveTo(x, y);
+            started = true;
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+      });
+      if (constellationCompleted) ctx.closePath();
+      ctx.stroke();
+
+      // Gambar 4 bintang utama
+      heartNodes.forEach((node, idx) => {
+        const x = node.nx * W;
+        const y = node.ny * H;
+        const isCurrent = idx === activeIndex && !constellationCompleted;
+
+        if (isCurrent) {
+          const pulse = 16 + Math.sin(tick * 2.5) * 7;
+          ctx.beginPath();
+          ctx.arc(x, y, pulse, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 209, 102, 0.2)';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(x, y, pulse + 6, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 209, 102, 0.45)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(x, y, node.unlocked ? 7.5 : (isCurrent ? 6.5 : 4), 0, Math.PI * 2);
+        ctx.fillStyle = node.unlocked
+          ? (constellationCompleted ? '#ff6b9d' : '#ffd166')
+          : (isCurrent ? '#ffffff' : 'rgba(255,255,255,0.35)');
+        ctx.shadowBlur = node.unlocked || isCurrent ? 16 : 0;
+        ctx.shadowColor = constellationCompleted ? '#ff6b9d' : '#ffd166';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      // Update partikel
+      particles = particles.filter(p => p.alpha > 0.02);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.alpha *= 0.96;
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
